@@ -117,6 +117,7 @@ function Copy-PlayerFiles {
         'Maintenance\Exit-Maintenance.ps1',
         'Maintenance\Get-Status.ps1',
         'Maintenance\Repair-Branding.ps1',
+        'Maintenance\Repair-PlayerScreenSaver.ps1',
         'Maintenance\Uninstall-VueOn.ps1'
     )) {
         $src = Join-Path $PSScriptRoot $item
