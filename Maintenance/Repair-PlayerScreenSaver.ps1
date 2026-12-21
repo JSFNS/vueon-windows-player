@@ -31,7 +31,7 @@ try {
     }
 
     foreach ($value in @('ScreenSaveActive','ScreenSaverIsSecure','ScreenSaveTimeOut')) {
-        New-ItemProperty -LiteralPath $desktop -Name $value -Value '0' -PropertyType String -Force -ErrorAction Stop | Out-Null
+        New-ItemProperty -Path $desktop -Name $value -Value '0' -PropertyType String -Force -ErrorAction Stop | Out-Null
     }
     $v=Get-ItemProperty -LiteralPath $desktop -ErrorAction Stop
     if ([string]$v.ScreenSaveActive -ne '0' -or
