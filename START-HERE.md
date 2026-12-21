@@ -1,6 +1,6 @@
 # VueOn Windows Player: Installation Guide
 
-**Windows 11 Home or Pro | v0.1.7 preview (test devices only)**
+**Windows 11 Home or Pro | v0.1.8 preview (test devices only)**
 
 **You do not need ChatGPT or a GitHub account.** This installs VueOn on a spare Windows PC. It does not install Windows itself.
 
@@ -95,6 +95,16 @@ If the repair says FAILED, keep the error text and check the viewer log at `%LOC
 
 For the final kiosk experience, also verify the physical monitor powers on after an outage. That is a separate, hardware-specific BIOS setting.
 
+## If Windows locks VueOn after about five minutes
+
+Windows may have a password-protected screensaver enabled on the dedicated `VueOnPlayer` account. In our 21 December test, Windows signed in successfully at **08:20:36**, then locked the session at **08:26:10**; the player's screen saver was enabled with a 300-second timeout.
+
+The v0.1.8 installer fixes **only the VueOnPlayer user account** at sign-in. It doesn't change administrator lock policies, machine inactivity limits, Windows Update or Defender.
+
+For an existing Windows player, connect using an elevated PowerShell or SYSTEM RMM session while VueOnPlayer's profile is loaded. Download/extract the latest ZIP and run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Maintenance\Repair-PlayerScreenSaver.ps1`. This updates only the VueOnPlayer registry hive, not other users. Sign out and sign back into VueOnPlayer (or restart) and leave the screen unattended for at least 15 minutes.
+
+If company Group Policy enforces screensaver settings, the repair reports the policy rather than bypassing it. If the device still locks, check Security Event ID 4800 and effective policies.
+
 ## If anything goes wrong
 
 - Keep the original Windows administrator password and the VueOnAdmin password available.
@@ -104,7 +114,7 @@ For the final kiosk experience, also verify the physical monitor powers on after
 - Read the deployment report at **C:\ProgramData\VueOnPlayer\deployment-report.json**.
 - Never share passwords in email, screenshots or GitHub issues.
 
-**Status:** v0.1.7 is a hardware-testing preview. The complete startup, automatic login and pairing process must be tested on real hardware before production deployment.
+**Status:** v0.1.8 is a hardware-testing preview. The complete startup, automatic login and pairing process must be tested on real hardware before production deployment.
 
 Website: https://vueon.app
 

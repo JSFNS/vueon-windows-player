@@ -60,6 +60,30 @@ if ($repair -notmatch 'VueOnPlayer' -or
 if ($launcher -notmatch 'Maintenance\\Repair-Branding.ps1') {
     throw 'The one-click branding repair launcher is missing its script target.'
 }
+# Five-minute secure screensaver caused the live VueOnPlayer session to lock
+# (Windows Security 4624 at 08:20:36, 4800 at 08:26:10 on 2026-12-21).
+# Guard against reenabling screen saver and against modifying admin accounts.
+$repairScreen = Get-Content -LiteralPath (Join-Path $root 'Maintenance\Repair-PlayerScreenSaver.ps1') -Raw
+if ($desktop -notmatch 'function Set-VueOnPlayerScreenSaverOff' -or
+    $desktop -notmatch 'function Test-VueOnPlayerScreenSaverOff' -or
+    $desktop -notmatch "Name 'ScreenSaverIsSecure' -Value '0'" -or
+    $desktop -notmatch "Name 'ScreenSaveActive' -Value '0'") {
+    throw 'Dedicated player-only screensaver disable and verification missing.'
+}
+if ($runtime -notmatch 'Set-VueOnPlayerScreenSaverOff' -or
+    $runtime -notmatch 'Test-VueOnPlayerScreenSaverOff' -or
+    $runtime -notmatch 'TotalSeconds -ge 60') {
+    throw 'Player startup must disable and check screen saver without blocking playback.'
+}
+if ($repairScreen -notmatch 'HKEY_USERS' -or
+    $repairScreen -notmatch 'Get-LocalUser -Name .VueOnPlayer.' -or
+    $repairScreen -match 'AutoAdminLogon|Enable-VueOnAutoLogon|Disable-VueOnAutoLogon') {
+    throw 'SYSTEM repair must only target VueOnPlayer user hive, not autologon.'
+}
+if ($installer -notmatch 'Maintenance\\Repair-PlayerScreenSaver.ps1') {
+    throw 'Installer must package targeted screensaver repair.'
+}
+Write-Host 'Player-only screensaver regression checks passed.'
 Write-Host 'Desktop wallpaper recovery and installer regression checks passed.'
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }

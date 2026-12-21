@@ -1,6 +1,6 @@
 # VueOn Windows Player
 
-**Public preview v0.1.7 for spare Windows 11 Home / Pro test PCs only. Not approved for production rollout.**
+**Public preview v0.1.8 for spare Windows 11 Home / Pro test PCs only. Not approved for production rollout.**
 
 Turn a Windows 11 PC into a VueOn signage player. The installer creates a dedicated standard user, installs the Edge viewer/watchdog, stages the **official VueOn artwork**, and **offers automatic Windows sign-in** using Microsoft's signed Sysinternals Autologon tool.
 
@@ -25,6 +25,12 @@ The downloadable ZIP includes original VueOn imagery:
 - **Branding/VueOn-Account.png** → original VueOn icon for the player's Windows account photo (select in **Settings → Accounts → Your info**).
 
 Files are copied to **C:\ProgramData\VueOnPlayer\Branding**. Existing custom artwork can be supplied in the package's `Branding/` folder and will be used instead of generated placeholder assets.
+
+## Unattended screensaver protection
+
+The dedicated `VueOnPlayer` Windows session disables its **own** password-protected screensaver when it signs in, then checks its settings periodically. This addresses an observed five-minute session lock after successful automatic login. The change does **not** alter other Windows accounts or machine-wide inactivity/Windows Update/Defender policies.
+
+For an existing machine, use `Maintenance/Repair-PlayerScreenSaver.ps1` from a freshly extracted ZIP in a SYSTEM/elevated PowerShell session while the VueOnPlayer user hive is loaded. Sign out and back in afterwards. Do not reinstall or reset Windows.
 
 ## Security and limitations
 
