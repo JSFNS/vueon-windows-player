@@ -89,6 +89,21 @@ try {
         Write-VueOnLog ('Unexpected user: ' + $env:USERNAME)
         exit 1
     }
+    # Apply the dedicated player's screensaver settings immediately. This is
+    # user-scoped, preserves administrator auto-lock policies, and avoids
+    # five-minute password-protected screensaver locks on unattended displays.
+    $lastScreenSaverCheck = [datetime]::MinValue
+    try {
+        Import-Module (Join-Path $installRoot 'Modules\VueOn.Desktop.psm1') -Force -ErrorAction Stop
+        if (-not (Set-VueOnPlayerScreenSaverOff)) {
+            Write-VueOnLog 'VueOnPlayer screensaver settings could not be verified.'
+        } else {
+            Write-VueOnLog 'VueOnPlayer screensaver disabled and verified.'
+        }
+        $lastScreenSaverCheck = Get-Date
+    } catch {
+        Write-VueOnLog ('Unable to disable VueOnPlayer screensaver: ' + $_.Exception.Message)
+    }
     # Open the viewer independently. Wallpaper failure must never block signage.
     try { Start-VueOnBrowser } catch { Write-VueOnLog ('Initial launch issue: ' + $_.Exception.Message) }
     $lastBrandingCheck = [datetime]::MinValue
@@ -104,6 +119,17 @@ try {
             $lastBrandingCheck = Get-Date
             try { $null = Update-VueOnUserBranding }
             catch { Write-VueOnLog ('Wallpaper setup will retry: ' + $_.Exception.Message) }
+        }
+        # A later user-profile/theme refresh can re-enable a screensaver.
+        # Check every 60s, never modify SYSTEM or administrator profiles.
+        if (((Get-Date) - $lastScreenSaverCheck).TotalSeconds -ge 60) {
+            $lastScreenSaverCheck = Get-Date
+            try {
+                if (-not (Test-VueOnPlayerScreenSaverOff)) {
+                    $null = Set-VueOnPlayerScreenSaverOff
+                    Write-VueOnLog 'Restored unattended player screensaver settings.'
+                }
+            } catch { Write-VueOnLog ('Screensaver policy/setup problem: ' + $_.Exception.Message) }
         }
         Start-Sleep -Seconds $checkIntervalSeconds
     }
