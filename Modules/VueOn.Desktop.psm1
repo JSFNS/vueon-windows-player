@@ -72,11 +72,6 @@ function Set-VueOnPlayerScreenSaverOff {
     if ($env:USERNAME -ine 'VueOnPlayer') {
         throw 'Only VueOnPlayer can change its own screensaver settings.'
     }
-    $key = 'HKCU:\Control Panel\Desktop'
-    Set-ItemProperty -Path $key -Name 'ScreenSaveActive' -Value '0' -ErrorAction Stop
-    Set-ItemProperty -Path $key -Name 'ScreenSaverIsSecure' -Value '0' -ErrorAction Stop
-    Set-ItemProperty -Path $key -Name 'ScreenSaveTimeOut' -Value '0' -ErrorAction Stop
-
     # HKCU policies, if present, may override the profile's standard values.
     # Do not bypass tenant or group policy. Report an actionable error instead.
     foreach ($policyPath in @(
@@ -91,6 +86,11 @@ function Set-VueOnPlayerScreenSaverOff {
                 '. Have the device administrator review the policy.')
         }
     }
+
+    $key = 'HKCU:\Control Panel\Desktop'
+    Set-ItemProperty -Path $key -Name 'ScreenSaveActive' -Value '0' -ErrorAction Stop
+    Set-ItemProperty -Path $key -Name 'ScreenSaverIsSecure' -Value '0' -ErrorAction Stop
+    Set-ItemProperty -Path $key -Name 'ScreenSaveTimeOut' -Value '0' -ErrorAction Stop
 
     # Notify the user desktop, so this takes effect in the current session.
     if (-not ('VueOnScreenSaverApi' -as [type])) {
@@ -119,7 +119,8 @@ function Test-VueOnPlayerScreenSaverOff {
     if ($env:USERNAME -ine 'VueOnPlayer') { return $false }
     $desktop = Get-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -ErrorAction Stop
     return (([string]$desktop.ScreenSaveActive -eq '0') -and
-        ([string]$desktop.ScreenSaverIsSecure -eq '0'))
+        ([string]$desktop.ScreenSaverIsSecure -eq '0') -and
+        ([string]$desktop.ScreenSaveTimeOut -eq '0'))
 }
 
 Export-ModuleMember -Function Set-VueOnDesktopWallpaper, Test-VueOnDesktopWallpaper, Set-VueOnPlayerScreenSaverOff, Test-VueOnPlayerScreenSaverOff
