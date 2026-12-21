@@ -1,4 +1,4 @@
-# VueOn Windows Player Provisioner v0.1.7 (desktop branding retry fix)
+# VueOn Windows Player Provisioner v0.1.8 (dedicated player screensaver fix)
 # Intended for 64-bit Windows 11 Home/Pro using Windows PowerShell 5.1.
 # Must be reviewed and tested on a spare PC before customer deployment.
 #Requires -Version 5.1
@@ -11,7 +11,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$script:version = '0.1.7-preview'
+$script:version = '0.1.8-preview'
 $script:playerName = 'VueOnPlayer'
 $script:newPlayerPassword = $null
 $script:adminName = 'VueOnAdmin'
@@ -26,6 +26,7 @@ $script:report = [ordered]@{
     PlayerAccount = 'Unverified'
     AutoLogon = 'Unverified'
     DesktopBranding = 'Unverified'
+    PlayerScreenSaver = 'Configured in VueOnPlayer at interactive logon; machine-wide/admin policy unchanged'
     LockScreenBranding = 'Unverified'
     AccountPicture = 'Unverified'
     StartupTask = 'Unverified'
