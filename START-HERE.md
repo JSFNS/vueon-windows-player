@@ -137,3 +137,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPla
 This reports configuration status, Windows account presence, scheduled task, last log, viewer process detection and current loaded player screensaver settings, **without printing passwords**. It cannot prove the TV is showing the correct VueOn content. Pairing and playback still need confirmation.
 
 **Upgrading an existing player:** Download and extract the latest release ZIP and run `Install-VueOn.cmd` as administrator. Existing Windows accounts, pairing profile and browser data are retained. When the installer asks to configure Windows autologon, choose **N** if it is already working. Reboot to test the updated startup scripts.
+
+## Upgrade an existing VueOn Windows Player
+
+1. Download the latest **release ZIP**, not the source branch ZIP.
+2. Extract it and run `Install-VueOn.cmd` as administrator.
+3. Existing VueOnAdmin/VueOnPlayer accounts and browser pairing are retained. If Microsoft's Autologon already works, answer **N** when asked to configure it again.
+4. Restart and confirm the assigned content is displayed, no secure screensaver locks after 15 minutes, and the watchdog restarts Edge after Alt+F4.
+5. For remote checks, run `C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1 -Json` as admin or SYSTEM. It reports observed health signals without reading passwords or modifying Windows.
+
+If the machine still displays a login screen after restart, use the existing administrator account, inspect Security 4624/4800 and the status report, and avoid resetting Windows.
