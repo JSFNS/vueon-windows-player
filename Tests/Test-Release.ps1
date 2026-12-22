@@ -7,7 +7,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $version = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw).Trim()
 if ($version -ne '1.0.0') { throw ('Unexpected stable version: ' + $version) }
 $installer = Get-Content -LiteralPath (Join-Path $root 'Install-VueOn.ps1') -Raw
-if ($installer -notmatch [regex]::Escape("$script:version = '1.0.0'")) {
+if ($installer -notmatch [regex]::Escape('$script:version = ''1.0.0''')) {
     throw 'Installer and VERSION do not match the 1.0.0 release.'
 }
 if ($installer -match '0\.1\.8-preview|unsigned preview|Planned for installer v1\.0') {
@@ -35,12 +35,12 @@ foreach ($path in @(
     }
 }
 $health = Get-Content -LiteralPath (Join-Path $root 'Maintenance\Get-Status.ps1') -Raw
-if ($health -notmatch 'AutoLoginMatchesPlayer' -or
-    $health -notmatch 'PlayerScreenSaverEnabled' -or
-    $health -notmatch 'WatchdogProcessDetected' -or
-    $health -notmatch 'ViewerProcessDetected' -or
-    $health -notmatch 'AsJson') {
-    throw 'RMM-ready read-only health checks are missing.'
+if ($health -notmatch 'AutoLoginEnabled' -or
+    $health -notmatch 'ScreenSaverActive' -or
+    $health -notmatch 'ViewerProcessCount' -or
+    $health -notmatch 'StartupTaskPresent' -or
+    $health -notmatch 'Json') {
+    throw 'Read-only health checks and JSON mode must be present.'
 }
 if ($health -match 'Set-ItemProperty|New-LocalUser|Remove-LocalUser|Stop-Process|Restart-Computer') {
     throw 'Health report must never change Windows configuration.'
