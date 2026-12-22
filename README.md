@@ -59,3 +59,10 @@ Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\Vue
 - **[Microsoft Autologon documentation](https://learn.microsoft.com/en-us/sysinternals/downloads/autologon)**
 
 The release build checks PowerShell syntax, ACL recovery, original image assets, wallpaper/runtime repair wiring, local password verification, the downloaded Microsoft Autologon signature, and stable release contracts. These tests cannot prove a particular physical PC will boot and pair correctly. Verify on spare hardware before any customer deployment.
+
+## Release and support
+
+- [Latest versioned release](https://github.com/JSFNS/vueon-windows-player/releases/latest)
+- [v1.0.0 release notes](RELEASE-NOTES.md)
+- [Version history](CHANGELOG.md)
+- To upgrade an existing player, extract a fresh release ZIP and rerun `Install-VueOn.cmd` as administrator. Choose **N** for Autologon if the existing configuration is working; this preserves pairing and credentials. Then reboot and verify the live screen.
