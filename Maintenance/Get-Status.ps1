@@ -13,6 +13,7 @@ $winlogon = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
 $registry = Get-ItemProperty -LiteralPath $winlogon -ErrorAction Stop
 function Get-OptionalProperty {
     param([object]$Object,[string]$Name)
+    if ($null -eq $Object) { return '' }
     $field = $Object.PSObject.Properties[$Name]
     if ($null -ne $field) { return [string]$field.Value }
     return ''
