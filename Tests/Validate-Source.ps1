@@ -87,8 +87,7 @@ if ($installer -notmatch 'Set-VueOnSupportedLockScreen' -or
 }
 # Stable version and technician diagnostics release checks.
 $releaseVersion = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw).Trim()
-if ($releaseVersion -notmatch '^\d+\.\d+\.\d+
- -or
+if ($releaseVersion -notmatch '^\d+\.\d+\.\d+' -or
     $installer -notmatch [regex]::Escape("'"+$releaseVersion+"'")) {
     throw 'Stable release VERSION and installer do not match.'
 }
