@@ -1,6 +1,6 @@
-# VueOn Windows Player Provisioner v0.1.8 (dedicated player screensaver fix)
+# VueOn Windows Player v1.0.0 (first full release)
 # Intended for 64-bit Windows 11 Home/Pro using Windows PowerShell 5.1.
-# Must be reviewed and tested on a spare PC before customer deployment.
+# Run physical device commissioning checks before customer use.
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
@@ -11,7 +11,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$script:version = '0.1.8-preview'
+$script:version = '1.0.0'
 $script:playerName = 'VueOnPlayer'
 $script:newPlayerPassword = $null
 $script:adminName = 'VueOnAdmin'
@@ -297,7 +297,7 @@ try {
     $script:report.BIOS = Invoke-VueOnPowerRecovery -Apply:$ConfigureBios
     Say ('BIOS: ' + $script:report.BIOS.Message)
     Enable-UnattendedLogin
-    $script:report.Notes += 'PC naming deliberately unchanged to avoid invalidating local-account scheduled tasks. Planned for installer v1.0.'
+    $script:report.Notes += 'Computer name unchanged to preserve local-account scheduled task identity.'
     Write-Report
     Say 'Installation complete. Review deployment-report.json under C:\ProgramData\VueOnPlayer.'
     if ($script:report.AutoLogon -eq 'ConfiguredPendingReboot') {
@@ -314,7 +314,7 @@ try {
     if (-not $MigrateLegacyStartup) {
         Say 'If this is an upgrade of the manual prototype, use -MigrateLegacyStartup to avoid duplicate launch shortcuts.'
     }
-    Say 'IMPORTANT: this is an unsigned preview; do not roll out to customers before on-device validation.'
+    Say 'IMPORTANT: PowerShell scripts are unsigned. Complete on-device commissioning before customer use.'
     exit 0
 } catch {
     Write-Host ('VueOn provisioning stopped: ' + $_.Exception.Message) -ForegroundColor Red
