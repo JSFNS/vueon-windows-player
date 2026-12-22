@@ -1,102 +1,106 @@
-# VueOn Windows Player v1.0.0 - read-only maintenance and RMM health report.
-# Never prints passwords, LSA secrets or pairing tokens.
+# VueOn Windows Player v1.0.0 read-only health report.
+# Run from PowerShell as administrator or SYSTEM for the fullest visibility.
+# Does not change Windows security, pairing, accounts or power settings.
 #Requires -Version 5.1
 [CmdletBinding()]
-param([switch]$AsJson)
+param([switch]$Json)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-function Optional-Property($InputObject, [string]$Name) {
-    if ($null -eq $InputObject) { return $null }
-    $property = $InputObject.PSObject.Properties[$Name]
-    if ($null -eq $property) { return $null }
-    return $property.Value
-}
-
 $root = Join-Path $env:ProgramData 'VueOnPlayer'
 $reportPath = Join-Path $root 'deployment-report.json'
-$installed = Test-Path -LiteralPath $reportPath -PathType Leaf
-$version = if (Test-Path -LiteralPath (Join-Path $root 'Runtime\Start-VueOn.ps1')) { 'Installed (inspect report)' } else { 'Not installed' }
-$installReport = $null
-if ($installed) {
-    try {
-        $installReport = Get-Content -LiteralPath $reportPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-        $version = [string](Optional-Property $installReport 'Version')
-    } catch {
-        $version = 'Report unreadable'
-    }
+$winlogon = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
+$registry = Get-ItemProperty -LiteralPath $winlogon -ErrorAction Stop
+function Get-OptionalProperty {
+    param([object]$Object,[string]$Name)
+    $field = $Object.PSObject.Properties[$Name]
+    if ($null -ne $field) { return [string]$field.Value }
+    return ''
 }
-$winlogonPath = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
-$registry = Get-ItemProperty -LiteralPath $winlogonPath -ErrorAction SilentlyContinue
-$username = [string](Optional-Property $registry 'DefaultUserName')
-$domain = [string](Optional-Property $registry 'DefaultDomainName')
-$enabled = ([string](Optional-Property $registry 'AutoAdminLogon') -eq '1')
-$player = Get-LocalUser -Name 'VueOnPlayer' -ErrorAction SilentlyContinue
-$playerSid = if ($null -ne $player) { $player.SID.Value } else { '' }
-$desktop = $null
-if ($playerSid) {
-    $key = 'Registry::HKEY_USERS\' + $playerSid + '\Control Panel\Desktop'
-    if (Test-Path -LiteralPath $key) {
-        $desktop = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
-    }
-}
-$task = Get-ScheduledTask -TaskName 'VueOnPlayer-Start' -ErrorAction SilentlyContinue
-$taskInfo = if ($null -ne $task) {
-    Get-ScheduledTaskInfo -TaskName 'VueOnPlayer-Start' -ErrorAction SilentlyContinue
-} else { $null }
 
-$watchdog = $false
-$edge = $false
-$processes = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='msedge.exe'" -ErrorAction SilentlyContinue)
-foreach ($process in $processes) {
-    $cmd = [string]$process.CommandLine
-    if ($cmd -match '(?i)Runtime[\\/]+Start-VueOn\.ps1') { $watchdog = $true }
-    if ($cmd -match '(?i)--user-data-dir=.*[\\/]VueOn[\\/]EdgeProfile' -and
-        $cmd -match '(?i)portal\.vueon\.app[\\/]pair') {
-        $edge = $true
-    }
-}
-$log = $null
-if ($playerSid) {
-    $profile = Get-ItemProperty -LiteralPath ('HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\' + $playerSid) -ErrorAction SilentlyContinue
-    $rawProfilePath = [string](Optional-Property $profile 'ProfileImagePath')
-    if ($rawProfilePath) {
-        $profilePath = [Environment]::ExpandEnvironmentVariables($rawProfilePath)
-        $candidate = Join-Path $profilePath 'AppData\Local\VueOn\VueOn-Watchdog.log'
-        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
-            $log = Get-Item -LiteralPath $candidate -ErrorAction SilentlyContinue
+$loginName = Get-OptionalProperty -Object $registry -Name 'DefaultUserName'
+$loginDomain = Get-OptionalProperty -Object $registry -Name 'DefaultDomainName'
+$loginEnabled = (Get-OptionalProperty -Object $registry -Name 'AutoAdminLogon') -eq '1'
+$task = Get-ScheduledTask -TaskName 'VueOnPlayer-Start' -ErrorAction SilentlyContinue
+$taskState = if ($null -ne $task) { [string]$task.State } else { 'Missing' }
+
+$account = Get-LocalUser -Name 'VueOnPlayer' -ErrorAction SilentlyContinue
+$profileLoaded = $false
+$screenSaver = 'Not checked (player profile unavailable)'
+$secureSaver = 'Unknown'
+$timeout = 'Unknown'
+$watchdogLog = 'Unavailable'
+$pairingProfile = 'Unavailable'
+
+if ($null -ne $account) {
+    $hive = 'Registry::HKEY_USERS\' + $account.SID.Value
+    $profileLoaded = Test-Path -LiteralPath $hive
+    if ($profileLoaded) {
+        $desktop = Get-ItemProperty -LiteralPath ($hive + '\Control Panel\Desktop') -ErrorAction SilentlyContinue
+        if ($null -ne $desktop) {
+            $screenSaver = Get-OptionalProperty -Object $desktop -Name 'ScreenSaveActive'
+            $secureSaver = Get-OptionalProperty -Object $desktop -Name 'ScreenSaverIsSecure'
+            $timeout = Get-OptionalProperty -Object $desktop -Name 'ScreenSaveTimeOut'
         }
     }
+
+    $profileKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\' + $account.SID.Value
+    $profile = Get-ItemProperty -LiteralPath $profileKey -ErrorAction SilentlyContinue
+    if ($null -ne $profile) {
+        $path = [Environment]::ExpandEnvironmentVariables([string]$profile.ProfileImagePath)
+        $watchdogLog = Join-Path $path 'AppData\Local\VueOn\VueOn-Watchdog.log'
+        $pairingProfile = Join-Path $path 'AppData\Local\VueOn\EdgeProfile'
+    }
 }
 
-$state = [pscustomobject][ordered]@{
-    Computer = $env:COMPUTERNAME
-    Version = $version
-    Installed = $installed
-    PlayerAccountExists = ($null -ne $player)
-    PlayerAccountEnabled = ($null -ne $player -and $player.Enabled)
-    AutoLoginEnabled = $enabled
-    AutoLoginAccount = $username
-    AutoLoginDomain = $domain
-    AutoLoginMatchesPlayer = ($enabled -and $username -ieq 'VueOnPlayer' -and
-        ($domain -eq '' -or $domain -ieq $env:COMPUTERNAME))
-    ScheduledTaskPresent = ($null -ne $task)
-    ScheduledTaskState = if ($null -ne $task) { [string]$task.State } else { 'Missing' }
-    LastTaskResult = Optional-Property $taskInfo 'LastTaskResult'
-    WatchdogProcessDetected = $watchdog
-    ViewerProcessDetected = $edge
-    ScreensaverProfileLoaded = ($null -ne $desktop)
-    PlayerScreenSaverEnabled = Optional-Property $desktop 'ScreenSaveActive'
-    PlayerScreenSaverSecure = Optional-Property $desktop 'ScreenSaverIsSecure'
-    PlayerScreenSaverTimeout = Optional-Property $desktop 'ScreenSaveTimeOut'
-    MaintenanceEnabled = (Test-Path -LiteralPath (Join-Path $root 'maintenance.flag'))
-    LastWatchdogLogUtc = if ($null -ne $log) { $log.LastWriteTimeUtc.ToString('o') } else { $null }
-    ReportPath = $reportPath
-    PlayerPairing = 'Requires portal/on-screen verification'
+$lastBoot = (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime
+$latestUnexpected = Get-WinEvent -FilterHashtable @{
+    LogName = 'System'
+    Id = 41,6008
+    StartTime = (Get-Date).AddDays(-14)
+} -MaxEvents 1 -ErrorAction SilentlyContinue
+$edge = @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)
+$viewers = @($edge | Where-Object {
+    $line = [string]$_.CommandLine
+    $line.Contains('EdgeProfile') -and $line.Contains('--app=')
+})
+$machineInactivity = Get-OptionalProperty -Object (
+    Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -ErrorAction SilentlyContinue
+) -Name 'InactivityTimeoutSecs'
+$reportVersion = ''
+if (Test-Path -LiteralPath $reportPath -PathType Leaf) {
+    try {
+        $reportVersion = [string]((Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json).Version)
+    } catch { $reportVersion = 'Unreadable' }
 }
-if ($AsJson) {
+
+$state = [ordered]@{
+    Computer = $env:COMPUTERNAME
+    Installed = (Test-Path -LiteralPath $reportPath -PathType Leaf)
+    InstalledVersion = $reportVersion
+    PlayerAccountPresent = ($null -ne $account)
+    PlayerAccountEnabled = ($null -ne $account -and $account.Enabled)
+    AutoLoginEnabled = $loginEnabled
+    AutoLoginUser = $loginName
+    AutoLoginDomain = $loginDomain
+    StartupTaskPresent = ($null -ne $task)
+    StartupTaskState = $taskState
+    MaintenanceMode = (Test-Path -LiteralPath (Join-Path $root 'maintenance.flag'))
+    PlayerProfileLoaded = $profileLoaded
+    ScreenSaverActive = $screenSaver
+    SecureScreenSaver = $secureSaver
+    ScreenSaverTimeoutSeconds = $timeout
+    MachineInactivityLimitSeconds = $machineInactivity
+    ViewerProcessCount = $viewers.Count
+    EdgePairingProfileExists = (Test-Path -LiteralPath $pairingProfile -PathType Container)
+    WatchdogLogExists = (Test-Path -LiteralPath $watchdogLog -PathType Leaf)
+    LastBoot = $lastBoot
+    LastUnexpectedShutdownEvent = if ($null -ne $latestUnexpected) { $latestUnexpected.TimeCreated } else { $null }
+    PairingAndContent = 'Confirm visually in VueOn (not established by this report)'
+}
+
+if ($Json) {
     $state | ConvertTo-Json -Depth 4
 } else {
-    $state | Format-List
-    Write-Host 'NOTE: A running Edge process does not prove active VueOn playback.'
+    [pscustomobject]$state | Format-List
 }
