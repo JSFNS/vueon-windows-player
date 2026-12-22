@@ -85,4 +85,23 @@ if ($installer -notmatch 'Set-VueOnSupportedLockScreen' -or
     $installer -notmatch 'VueOn-Account.png') {
     throw 'Installer must stage the account and sign-in artwork.'
 }
+# Stable version and technician diagnostics release checks.
+$releaseVersion = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw).Trim()
+if ($releaseVersion -notmatch '^\d+\.\d+\.\d+$') {
+    throw 'Stable release VERSION is not a semantic version.'
+}
+$expectedVersion = '$script:version = ''' + $releaseVersion + ''''
+if (-not $installer.Contains($expectedVersion)) {
+    throw 'Stable release VERSION and installer do not match.'
+}
+if ($installer.Contains($releaseVersion + '-preview')) {
+    throw 'Full release must not identify itself as a preview.'
+}
+$health = Get-Content -LiteralPath (Join-Path $root 'Maintenance\Get-Status.ps1') -Raw
+foreach($property in @('AutoLoginEnabled','ScreenSaverActive',
+                       'ViewerProcessCount','LastUnexpectedShutdownEvent')) {
+    if (-not $health.Contains($property)) {
+        throw ('Health diagnostics missing property: '+$property)
+    }
+}
 Write-Host 'All static checks passed.'

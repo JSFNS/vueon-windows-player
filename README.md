@@ -1,12 +1,12 @@
 # VueOn Windows Player
 
-**Public preview v0.1.8 for spare Windows 11 Home / Pro test PCs only. Not approved for production rollout.**
+**VueOn Windows Player v1.0.0 — full version for Windows 11 Home and Pro.** Each device requires the commissioning checklist before customer use. This is not a hardened Windows kiosk or a signed MSI installer.
 
 Turn a Windows 11 PC into a VueOn signage player. The installer creates a dedicated standard user, installs the Edge viewer/watchdog, stages the **official VueOn artwork**, and **offers automatic Windows sign-in** using Microsoft's signed Sysinternals Autologon tool.
 
 ## Get started
 
-1. **[Download the latest public ZIP](https://github.com/JSFNS/vueon-windows-player/archive/refs/heads/main.zip)**. GitHub sign-in is not required.
+1. **[Download the latest full release](https://github.com/JSFNS/vueon-windows-player/releases/latest)** and select the versioned ZIP under Assets. GitHub sign-in is not required.
 2. Extract the ZIP, then right-click **Install-VueOn.cmd → Run as administrator**.
 3. Create distinct passwords for **VueOnAdmin** and **VueOnPlayer**.
 4. When asked, choose **Y** to configure automatic login or **N** to skip. If Y, the installer verifies the Windows password, then opens the *Microsoft Autologon* dialog. Enter VueOnPlayer, this PC's name, and the verified password; click **Enable**.
@@ -40,9 +40,25 @@ For an existing machine, use `Maintenance/Repair-PlayerScreenSaver.ps1` from a f
 - Dedicated VueOnPlayer account is **not an administrator**. Keep a separate admin account for maintenance, use a unique password per device, and protect against physical access.
 - Windows 11 Home/Pro cannot force a default lock-screen picture through the local **Enterprise/Education** Group Policy mechanism; unmanaged devices must choose the staged picture in Windows Settings. Intune/Personalization CSP is a separate supported option for managed Pro.
 - Existing Windows 11 installation, working internet and Edge are prerequisites. BIOS power-on-after-outage changes are *not* performed by default. Windows Defender and Windows Update remain enabled.
-- This is an unsigned preview, **not a hardened Windows kiosk**. A completed automatic login still requires a real-device reboot test.
+- The bundled PowerShell files are unsigned and this is **not a hardened Windows kiosk**. A completed automatic login still requires a real-device reboot test.
 
 **Dell notice:** "Install Dell Command Configure manually" is for optional AC-power recovery and is not a normal-installation failure.
+
+## Stable downloads and health checks
+
+Official downloads live under [GitHub Releases](https://github.com/JSFNS/vueon-windows-player/releases/latest), with a versioned ZIP and SHA-256 checksum. The repository Code → Download ZIP is source-only and is **not** the preferred deployment package.
+
+Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -AsJson` from an administrator/SYSTEM RMM session for a read-only health report. This reports the last installer version, automatic login settings, viewer process presence, five-minute lock settings and scheduled task. Pairing and content playback still need a screen/portal check.
+
+**Commissioning requirement:** test a cold reboot, verify automatic sign-in, pairing persistence, browser recovery, 15-minute and overnight unattended playback, network recovery and AC-power restoration. The previously observed Event 41/6008 unexpected shutdown remains a separate hardware/site investigation.
+
+## Downloads and support
+
+- **[Download VueOn Windows Player v1.0.0](https://github.com/JSFNS/vueon-windows-player/releases/latest/download/VueOn-Windows-Player-v1.0.0.zip)**
+- **[Release notes and SHA-256 checksum](https://github.com/JSFNS/vueon-windows-player/releases/latest)**
+- **[Version history](CHANGELOG.md)**
+
+The package is for dedicated signage devices. It is not code-signed; keep physical access restricted and use your standard endpoint security.
 
 ## More documentation
 
@@ -50,4 +66,11 @@ For an existing machine, use `Maintenance/Repair-PlayerScreenSaver.ps1` from a f
 - **[Deployment checks and recovery](docs/DEPLOYMENT.md)**
 - **[Microsoft Autologon documentation](https://learn.microsoft.com/en-us/sysinternals/downloads/autologon)**
 
-The CI build checks PowerShell syntax, ACL recovery, original image assets, wallpaper runtime/repair wiring, local password verification, and the downloaded Microsoft Autologon signature. These tests cannot prove a particular physical PC will boot and pair correctly. Verify on spare hardware before any customer deployment.
+The release build checks PowerShell syntax, ACL recovery, original image assets, wallpaper/runtime repair wiring, local password verification, the downloaded Microsoft Autologon signature, and stable release contracts. These tests cannot prove a particular physical PC will boot and pair correctly. Verify on spare hardware before any customer deployment.
+
+## Release and support
+
+- [Latest versioned release](https://github.com/JSFNS/vueon-windows-player/releases/latest)
+- [v1.0.0 release notes](RELEASE-NOTES.md)
+- [Version history](CHANGELOG.md)
+- To upgrade an existing player, extract a fresh release ZIP and rerun `Install-VueOn.cmd` as administrator. Choose **N** for Autologon if the existing configuration is working; this preserves pairing and credentials. Then reboot and verify the live screen.

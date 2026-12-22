@@ -1,4 +1,4 @@
-# VueOn Windows Player - deployment and acceptance (v0.1.8 preview)
+# VueOn Windows Player - deployment and acceptance (v1.0.0)
 
 ## Preconditions
 
@@ -11,7 +11,7 @@
 
 ## Installer steps
 
-1. Download a fresh public GitHub ZIP, extract it, and run **Install-VueOn.cmd as administrator**.
+1. Download the latest versioned release ZIP, extract it, and run **Install-VueOn.cmd as administrator**.
 2. Installer creates local VueOnAdmin (administrator) and VueOnPlayer (standard user) if absent. Existing accounts and pairing are preserved.
 3. It stages desktop, lock/login-screen and account-picture images from `Branding/`, then configures Edge, watchdog and no-sleep settings.
 4. If you choose Y for automatic login, Windows verifies the VueOnPlayer password using LogonUser. The Microsoft-signed Autologon utility opens. Enter VueOnPlayer, domain = PC name and the same verified password; click Enable.
@@ -68,24 +68,49 @@ From elevated PowerShell:
 
 Uninstall disables the VueOn startup task and VueOn-owned automatic login where possible. It preserves Windows local accounts, branding assets, browser pairing and logs.
 
-## Preview limitations
+## Operating limitations and commissioning gate
 
-Needs full on-device boot/autologon/branding/TV pairing testing, signed distribution, robust browser heartbeat, hardware power recovery checks, and business security review before production.
+The Windows Player is a full version but not a Windows Assigned Access kiosk. Scripts are unsigned; there is no MSI signing certificate. No app-level web-render heartbeat yet, so the watchdog checks process presence rather than actual pixels. Each device must pass cold boot, automatic sign-in, five-minute lock recovery, branding, paired playback, overnight run, Windows Update restart, and actual hardware power recovery before being considered commissioned.
 
 
 ## Windows 11 branding repair on an existing player
 
-Do not reset Windows or change the existing working Autologon configuration. Download/extract a fresh v0.1.8 source ZIP and, **while signed in as VueOnPlayer**, double-click **Repair-VueOn-Branding.cmd** (no administrator elevation). This applies and verifies the per-user wallpaper using the Windows desktop API and copies the lock-screen/account images to the user Pictures folder.
+Do not reset Windows or change the existing working Autologon configuration. Download/extract a fresh v1.0.0 source ZIP and, **while signed in as VueOnPlayer**, double-click **Repair-VueOn-Branding.cmd** (no administrator elevation). This applies and verifies the per-user wallpaper using the Windows desktop API and copies the lock-screen/account images to the user Pictures folder.
 
 On Windows 11 Pro/Home, the lock-screen image is staged but requires a user selection under **Settings → Personalization → Lock screen**. Enable its sign-in-screen display toggle where available. Managed Pro requires its own Intune/Personalization CSP policy.
 
-The running viewer's 30-second branding check needs the v0.1.8 runtime. An existing v0.1.6 installation can still be fixed immediately using the standalone repair command without reinstalling.
+The running viewer's 30-second branding check needs the v1.0.0 runtime. An existing v0.1.6 installation can still be fixed immediately using the standalone repair command without reinstalling.
 
 
 ## Five-minute secure screensaver diagnosis and repair (21 December 2026)
 
 Evidence: automatic VueOnPlayer logon succeeded (Security 4624 at 08:20:36); Windows locked the workstation (4800 at 08:26:10). SYSTEM read the VueOnPlayer registry hive: `ScreenSaveActive=1`, `ScreenSaverIsSecure=1`, `ScreenSaveTimeOut=300`, with no machine inactivity limit reported. User then changed all three values to **0**, verified successfully. This is a strong screensaver-lock diagnosis, distinct from the earlier unexplained Event 41/6008 power disruption.
 
-The v0.1.8 player runs `Set-VueOnPlayerScreenSaverOff` at logon and checks every 60 seconds. It only changes the dedicated player's HKCU values; it does not override organization-managed screen saver policy or weaken administrator accounts. The SYSTEM repair `Maintenance\Repair-PlayerScreenSaver.ps1` targets only `HKEY_USERS\<VueOnPlayer SID>\Control Panel\Desktop` if the user hive is loaded. After repair sign out/in, confirm no Security 4800 after 15 minutes of idle.
+The v1.0.0 player runs `Set-VueOnPlayerScreenSaverOff` at logon and checks every 60 seconds. It only changes the dedicated player's HKCU values; it does not override organization-managed screen saver policy or weaken administrator accounts. The SYSTEM repair `Maintenance\Repair-PlayerScreenSaver.ps1` targets only `HKEY_USERS\<VueOnPlayer SID>\Control Panel\Desktop` if the user hive is loaded. After repair sign out/in, confirm no Security 4800 after 15 minutes of idle.
 
 Machine-wide inactivity and unexpected shutdowns are independent problems; do not silently disable Windows updates, account security controls or machine policies to work around them.
+
+
+## RMM health report (v1.0.0)
+
+From an elevated or SYSTEM console:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -AsJson
+```
+
+The report is read-only. Capture `AutoLoginMatchesPlayer`, `ScheduledTaskState`, `LastTaskResult`, `WatchdogProcessDetected`, `ViewerProcessDetected`, `PlayerScreenSaverEnabled`, `PlayerScreenSaverSecure` and last watchdog log timestamp. Not all processes expose command-line arguments to unprivileged users; missing process evidence is not proof the viewer is down. Verify playback on screen and pairing in VueOn.
+
+If this is an upgrade, retain the VueOnPlayer Edge profile and accounts and decline autologon reconfiguration when already successful. Device-specific BIOS power restore settings and Windows 11 Home/Pro lock picture are not applied automatically.
+
+## v1.0.0 RMM health command and release package
+
+From an elevated PowerShell or SYSTEM session:
+
+```powershell
+& 'C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1' -Json
+```
+
+The read-only report includes installed version, Winlogon configured account, scheduled task, player-only screen saver settings, Edge process presence, pairing-directory presence, watchdog-log presence, last boot and last unexpected-shutdown event. **These are indicators, not proof of visible screen content.** Inspect the assigned design in VueOn.
+
+Install from the versioned asset in [GitHub Releases](https://github.com/JSFNS/vueon-windows-player/releases/latest). Verify the supplied `SHA256SUMS.txt` if required by your policy. GitHub source ZIPs aren't pinned to a stable release.

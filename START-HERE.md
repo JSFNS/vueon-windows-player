@@ -1,6 +1,6 @@
 # VueOn Windows Player: Installation Guide
 
-**Windows 11 Home or Pro | v0.1.8 preview (test devices only)**
+**Windows 11 Home or Pro | v1.0.0 (full version)**
 
 **You do not need ChatGPT or a GitHub account.** This installs VueOn on a spare Windows PC. It does not install Windows itself.
 
@@ -15,7 +15,9 @@ Do **not** create the VueOn accounts yourself. The installer creates them.
 
 ## 2. Download VueOn
 
-**Download:** https://github.com/JSFNS/vueon-windows-player/archive/refs/heads/main.zip
+**Download:** https://github.com/JSFNS/vueon-windows-player/releases/latest
+
+Open the latest release and download **VueOn-Windows-Player-v1.0.0.zip** under **Assets**. If your technician needs to verify package integrity, also download **SHA256SUMS.txt**. Do not use the source-only Code → Download ZIP for deployment.
 
 1. Open **Downloads**.
 2. Right-click the ZIP and choose **Extract All**.
@@ -92,6 +94,9 @@ If the repair says FAILED, keep the error text and check the viewer log at `%LOC
 - [ ] Closing the viewer with **Alt+F4** causes it to reopen automatically.
 - [ ] VueOn reconnects after a temporary internet interruption.
 - [ ] The device remains manageable using the retained administrator account.
+- [ ] The VueOnPlayer session remains unlocked and displaying content after at least 15 minutes unattended.
+- [ ] The player resumes after an overnight unattended run and a normal Windows Update reboot.
+- [ ] Ethernet/Wi-Fi connectivity and actual hardware recovery after an AC power interruption are verified separately.
 
 For the final kiosk experience, also verify the physical monitor powers on after an outage. That is a separate, hardware-specific BIOS setting.
 
@@ -99,11 +104,22 @@ For the final kiosk experience, also verify the physical monitor powers on after
 
 Windows may have a password-protected screensaver enabled on the dedicated `VueOnPlayer` account. In our 21 December test, Windows signed in successfully at **08:20:36**, then locked the session at **08:26:10**; the player's screen saver was enabled with a 300-second timeout.
 
-The v0.1.8 installer fixes **only the VueOnPlayer user account** at sign-in. It doesn't change administrator lock policies, machine inactivity limits, Windows Update or Defender.
+The v1.0.0 installer fixes **only the VueOnPlayer user account** at sign-in. It doesn't change administrator lock policies, machine inactivity limits, Windows Update or Defender.
 
 For an existing Windows player, connect using an elevated PowerShell or SYSTEM RMM session while VueOnPlayer's profile is loaded. Download/extract the latest ZIP and run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Maintenance\Repair-PlayerScreenSaver.ps1`. This updates only the VueOnPlayer registry hive, not other users. Sign out and sign back into VueOnPlayer (or restart) and leave the screen unattended for at least 15 minutes.
 
 If company Group Policy enforces screensaver settings, the repair reports the policy rather than bypassing it. If the device still locks, check Security Event ID 4800 and effective policies.
+
+## Updating an existing VueOn Windows Player
+
+1. Keep the device's existing Windows administrator and VueOnPlayer passwords available.
+2. Download the newest ZIP from the GitHub Releases link above, extract it to a **new** folder.
+3. Right-click **Install-VueOn.cmd → Run as administrator**.
+4. Existing local accounts and Edge pairing storage are preserved. When asked to configure automatic login again, select **N** if it already works.
+5. Check **C:\ProgramData\VueOnPlayer\deployment-report.json**, then restart the device and confirm the player opens with the same pairing.
+6. To investigate a device remotely, use the installed **Maintenance\Get-Status.ps1 -Json** read-only health check from an elevated PowerShell session.
+
+**Do not delete VueOnPlayer or clear the Edge profile during upgrades.**
 
 ## If anything goes wrong
 
@@ -114,8 +130,31 @@ If company Group Policy enforces screensaver settings, the repair reports the po
 - Read the deployment report at **C:\ProgramData\VueOnPlayer\deployment-report.json**.
 - Never share passwords in email, screenshots or GitHub issues.
 
-**Status:** v0.1.8 is a hardware-testing preview. The complete startup, automatic login and pairing process must be tested on real hardware before production deployment.
+**Status:** v1.0.0 is the first full VueOn Windows Player release. The installer is unsigned PowerShell, not a locked-down Windows kiosk. Every device must complete the real-hardware commissioning checklist before going live.
 
 Website: https://vueon.app
 
 Public source: https://github.com/JSFNS/vueon-windows-player
+
+
+## RMM technician health check
+
+Run this read-only command in an elevated PowerShell or SYSTEM session:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -AsJson
+```
+
+This reports configuration status, Windows account presence, scheduled task, last log, viewer process detection and current loaded player screensaver settings, **without printing passwords**. It cannot prove the TV is showing the correct VueOn content. Pairing and playback still need confirmation.
+
+**Upgrading an existing player:** Download and extract the latest release ZIP and run `Install-VueOn.cmd` as administrator. Existing Windows accounts, pairing profile and browser data are retained. When the installer asks to configure Windows autologon, choose **N** if it is already working. Reboot to test the updated startup scripts.
+
+## Upgrade an existing VueOn Windows Player
+
+1. Download the latest **release ZIP**, not the source branch ZIP.
+2. Extract it and run `Install-VueOn.cmd` as administrator.
+3. Existing VueOnAdmin/VueOnPlayer accounts and browser pairing are retained. If Microsoft's Autologon already works, answer **N** when asked to configure it again.
+4. Restart and confirm the assigned content is displayed, no secure screensaver locks after 15 minutes, and the watchdog restarts Edge after Alt+F4.
+5. For remote checks, run `C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1 -Json` as admin or SYSTEM. It reports observed health signals without reading passwords or modifying Windows.
+
+If the machine still displays a login screen after restart, use the existing administrator account, inspect Security 4624/4800 and the status report, and avoid resetting Windows.

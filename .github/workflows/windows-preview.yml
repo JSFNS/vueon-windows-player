@@ -1,7 +1,10 @@
-name: VueOn Windows Player Preview
+name: VueOn Windows Player - Build and Release
 
 on:
   push:
+    branches:
+      - main
+      - 'release/**'
   pull_request:
   workflow_dispatch:
 
@@ -10,9 +13,24 @@ permissions:
 
 jobs:
   validate-and-package:
+    name: Validate and package Windows player
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+      - name: Confirm version consistency
+        shell: powershell
+        run: |
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          $installer = Get-Content -LiteralPath 'Install-VueOn.ps1' -Raw
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version.' }
+          $expected = '$script:version = ''' + $version + ''''
+          if (-not $installer.Contains($expected)) {
+            throw 'Install-VueOn.ps1 version does not match VERSION.'
+          }
+          if ($installer -match "-preview") { throw 'A full version must not carry preview branding.' }
+          if (-not (Test-Path -LiteralPath RELEASE-NOTES.md)) {
+            throw 'Release notes are required for the full version.'
+          }
       - name: Parse PowerShell sources and validate constraints
         shell: powershell
         run: .\Tests\Validate-Source.ps1
@@ -31,15 +49,68 @@ jobs:
       - name: Verify Microsoft Autologon download and digital signature
         shell: powershell
         run: .\Tests\Test-AutoSetup.ps1
-      - name: Package unsigned preview
+      - name: Verify RMM health and stable release source contract
+        shell: powershell
+        run: .\Tests\Test-Release.ps1
+      - name: Package versioned release with SHA-256 checksum
         shell: powershell
         run: |
-          $exclude = @('.git','.github')
-          $include = @(Get-ChildItem -Force | Where-Object { $_.Name -notin $exclude } | Select-Object -ExpandProperty FullName)
-          Compress-Archive -Path $include -DestinationPath 'VueOn-Windows-Player-v0.1.8-preview.zip' -Force
-      - name: Upload test archive
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          $archive = "VueOn-Windows-Player-v$version.zip"
+          $exclude = @('.git','.github',$archive,'SHA256SUMS.txt')
+          $files = @(Get-ChildItem -Force | Where-Object { $_.Name -notin $exclude } | Select-Object -ExpandProperty FullName)
+          Compress-Archive -Path $files -DestinationPath $archive -Force
+          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $archive" | Set-Content -LiteralPath SHA256SUMS.txt -Encoding Ascii
+          if ((Get-Item -LiteralPath $archive).Length -lt 100000) {
+            throw 'The release ZIP is suspiciously small and may be missing VueOn artwork.'
+          }
+          Write-Host "Created $archive with SHA-256 $hash"
+      - name: Store versioned test package
         uses: actions/upload-artifact@v4
         with:
-          name: vueon-windows-player-v0.1.8-preview
-          path: VueOn-Windows-Player-v0.1.8-preview.zip
-          retention-days: 30
+          name: vueon-windows-player-release-candidate
+          path: |
+            VueOn-Windows-Player-v*.zip
+            SHA256SUMS.txt
+          retention-days: 90
+
+  publish-release:
+    name: Publish permanent GitHub Release on main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate-and-package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vueon-windows-player-release-candidate
+          path: dist
+      - name: Verify release checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+      - name: Create public versioned release if it does not exist
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < VERSION)"
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; leaving previous assets untouched."
+            exit 0
+          fi
+          gh release create "$tag" \
+            "dist/VueOn-Windows-Player-$tag.zip" \
+            "dist/SHA256SUMS.txt" \
+            --title "VueOn Windows Player $tag" \
+            --notes-file RELEASE-NOTES.md \
+            --target "$GITHUB_SHA" \
+            --latest
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"
