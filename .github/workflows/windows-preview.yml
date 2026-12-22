@@ -1,8 +1,10 @@
-name: VueOn Windows Player Preview
+name: VueOn Windows Player
 
 on:
   push:
+    branches: [main, 'release/**']
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,6 +12,7 @@ permissions:
 
 jobs:
   validate-and-package:
+    name: Validate Windows Player and package versioned ZIP
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -25,21 +28,70 @@ jobs:
       - name: Verify local Windows password authentication
         shell: powershell
         run: .\Tests\Test-Credentials.ps1
-      - name: Verify original VueOn branding artwork and fallback generator
+      - name: Verify VueOn brand imagery and screensaver recovery
         shell: powershell
         run: .\Tests\Test-Branding.ps1
       - name: Verify Microsoft Autologon download and digital signature
         shell: powershell
         run: .\Tests\Test-AutoSetup.ps1
-      - name: Package unsigned preview
+      - name: Package the versioned Windows ZIP
         shell: powershell
         run: |
-          $exclude = @('.git','.github')
-          $include = @(Get-ChildItem -Force | Where-Object { $_.Name -notin $exclude } | Select-Object -ExpandProperty FullName)
-          Compress-Archive -Path $include -DestinationPath 'VueOn-Windows-Player-v0.1.8-preview.zip' -Force
-      - name: Upload test archive
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content -LiteralPath 'VERSION' -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid VERSION (expected semantic x.y.z).' }
+          $source = Get-Content -LiteralPath 'Install-VueOn.ps1' -Raw
+          if ($source -notmatch [regex]::Escape("'"+$version+"'")) { throw 'Installer and VERSION do not match.' }
+          $name = "VueOn-Windows-Player-v$version.zip"
+          $items = @('Branding','Modules','Maintenance','Runtime','docs','Install-VueOn.cmd',
+              'Install-VueOn.ps1','Repair-VueOn-Branding.cmd','README.md',
+              'START-HERE.md','CHANGELOG.md','RELEASE-NOTES.md','VERSION')
+          foreach($item in $items) { if(-not (Test-Path -LiteralPath $item)) { throw "Missing release item: $item" } }
+          Compress-Archive -Path $items -DestinationPath $name -Force
+          $hash = (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -LiteralPath 'SHA256SUMS.txt' -Encoding ASCII
+          Write-Host "Prepared $name, SHA256=$hash"
+      - name: Upload installable release package
         uses: actions/upload-artifact@v4
         with:
-          name: vueon-windows-player-v0.1.8-preview
-          path: VueOn-Windows-Player-v0.1.8-preview.zip
-          retention-days: 30
+          name: vueon-windows-player-release
+          path: |
+            VueOn-Windows-Player-v*.zip
+            SHA256SUMS.txt
+          retention-days: 90
+
+  publish-release:
+    name: Publish permanent public release
+    needs: validate-and-package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: vueon-windows-player-release
+          path: dist
+      - name: Publish GitHub Release if version is new
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < VERSION)"
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $tag already published. Not overwriting permanent assets."
+            exit 0
+          fi
+          test -f "dist/VueOn-Windows-Player-${tag}.zip"
+          test -f "dist/SHA256SUMS.txt"
+          gh release create "$tag" \
+            "dist/VueOn-Windows-Player-${tag}.zip" \
+            "dist/SHA256SUMS.txt" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "VueOn Windows Player $tag" \
+            --notes-file "RELEASE-NOTES.md" \
+            --latest
