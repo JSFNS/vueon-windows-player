@@ -11,7 +11,7 @@
 
 ## Installer steps
 
-1. Download a fresh public GitHub ZIP, extract it, and run **Install-VueOn.cmd as administrator**.
+1. Download the latest versioned release ZIP, extract it, and run **Install-VueOn.cmd as administrator**.
 2. Installer creates local VueOnAdmin (administrator) and VueOnPlayer (standard user) if absent. Existing accounts and pairing are preserved.
 3. It stages desktop, lock/login-screen and account-picture images from `Branding/`, then configures Edge, watchdog and no-sleep settings.
 4. If you choose Y for automatic login, Windows verifies the VueOnPlayer password using LogonUser. The Microsoft-signed Autologon utility opens. Enter VueOnPlayer, domain = PC name and the same verified password; click Enable.
@@ -102,3 +102,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPla
 The report is read-only. Capture `AutoLoginMatchesPlayer`, `ScheduledTaskState`, `LastTaskResult`, `WatchdogProcessDetected`, `ViewerProcessDetected`, `PlayerScreenSaverEnabled`, `PlayerScreenSaverSecure` and last watchdog log timestamp. Not all processes expose command-line arguments to unprivileged users; missing process evidence is not proof the viewer is down. Verify playback on screen and pairing in VueOn.
 
 If this is an upgrade, retain the VueOnPlayer Edge profile and accounts and decline autologon reconfiguration when already successful. Device-specific BIOS power restore settings and Windows 11 Home/Pro lock picture are not applied automatically.
+
+## v1.0.0 RMM health command and release package
+
+From an elevated PowerShell or SYSTEM session:
+
+```powershell
+& 'C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1' -Json
+```
+
+The read-only report includes installed version, Winlogon configured account, scheduled task, player-only screen saver settings, Edge process presence, pairing-directory presence, watchdog-log presence, last boot and last unexpected-shutdown event. **These are indicators, not proof of visible screen content.** Inspect the assigned design in VueOn.
+
+Install from the versioned asset in [GitHub Releases](https://github.com/JSFNS/vueon-windows-player/releases/latest). Verify the supplied `SHA256SUMS.txt` if required by your policy. GitHub source ZIPs aren't pinned to a stable release.
