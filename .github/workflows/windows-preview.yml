@@ -49,6 +49,9 @@ jobs:
       - name: Verify Microsoft Autologon download and digital signature
         shell: powershell
         run: .\Tests\Test-AutoSetup.ps1
+      - name: Verify RMM health and stable release source contract
+        shell: powershell
+        run: .\Tests\Test-Release.ps1
       - name: Package versioned release with SHA-256 checksum
         shell: powershell
         run: |
