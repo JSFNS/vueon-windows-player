@@ -110,6 +110,17 @@ For an existing Windows player, connect using an elevated PowerShell or SYSTEM R
 
 If company Group Policy enforces screensaver settings, the repair reports the policy rather than bypassing it. If the device still locks, check Security Event ID 4800 and effective policies.
 
+## Updating an existing VueOn Windows Player
+
+1. Keep the device's existing Windows administrator and VueOnPlayer passwords available.
+2. Download the newest ZIP from the GitHub Releases link above, extract it to a **new** folder.
+3. Right-click **Install-VueOn.cmd → Run as administrator**.
+4. Existing local accounts and Edge pairing storage are preserved. When asked to configure automatic login again, select **N** if it already works.
+5. Check **C:\ProgramData\VueOnPlayer\deployment-report.json**, then restart the device and confirm the player opens with the same pairing.
+6. To investigate a device remotely, use the installed **Maintenance\Get-Status.ps1 -Json** read-only health check from an elevated PowerShell session.
+
+**Do not delete VueOnPlayer or clear the Edge profile during upgrades.**
+
 ## If anything goes wrong
 
 - Keep the original Windows administrator password and the VueOnAdmin password available.
