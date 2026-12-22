@@ -52,6 +52,14 @@ Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\Vue
 
 **Commissioning requirement:** test a cold reboot, verify automatic sign-in, pairing persistence, browser recovery, 15-minute and overnight unattended playback, network recovery and AC-power restoration. The previously observed Event 41/6008 unexpected shutdown remains a separate hardware/site investigation.
 
+## Downloads and support
+
+- **[Download VueOn Windows Player v1.0.0](https://github.com/JSFNS/vueon-windows-player/releases/latest/download/VueOn-Windows-Player-v1.0.0.zip)**
+- **[Release notes and SHA-256 checksum](https://github.com/JSFNS/vueon-windows-player/releases/latest)**
+- **[Version history](CHANGELOG.md)**
+
+The package is for dedicated signage devices. It is not code-signed; keep physical access restricted and use your standard endpoint security.
+
 ## More documentation
 
 - **[Installation guide](START-HERE.md)**
