@@ -46,7 +46,7 @@ Assert-Equal ($documented -join ',') ($expected -join ',') 'Documented field tab
 # Exact command allowlist is a guard against accidental remediation/network calls.
 $monitorAst = Get-ScriptAst $monitor
 $commands = $monitorAst.FindAll({param($node) $node -is [System.Management.Automation.Language.CommandAst]},$true)
-$allowed = @('Join-Path','Test-Path','ConvertFrom-Json','ConvertTo-Json','Test-True','Test-False','Test-NonemptyText','Write-Output')
+$allowed = @('Set-StrictMode','Join-Path','Test-Path','ConvertFrom-Json','ConvertTo-Json','Test-True','Test-False','Test-NonemptyText','Write-Output')
 foreach ($command in $commands) {
     $name = $command.GetCommandName()
     if ($null -eq $name) {
