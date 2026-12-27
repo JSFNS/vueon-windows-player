@@ -48,7 +48,7 @@ For an existing machine, use `Maintenance/Repair-PlayerScreenSaver.ps1` from a f
 
 Official downloads live under [GitHub Releases](https://github.com/JSFNS/vueon-windows-player/releases/latest), with a versioned ZIP and SHA-256 checksum. The repository Code → Download ZIP is source-only and is **not** the preferred deployment package.
 
-Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -AsJson` from an administrator/SYSTEM RMM session for a read-only health report. This reports the last installer version, automatic login settings, viewer process presence, five-minute lock settings and scheduled task. Pairing and content playback still need a screen/portal check.
+Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -Json` from an 64-bit Windows PowerShell administrator/SYSTEM session for a read-only health report. This reports the last installer version, automatic login settings, viewer process presence, five-minute lock settings and scheduled task. Pairing and content playback still need a screen/portal check. See [the health contract and standalone monitor](docs/DEPLOYMENT.md#health-report-v100) for field definitions, unknown readings and maintenance handling.
 
 **Commissioning requirement:** test a cold reboot, verify automatic sign-in, pairing persistence, browser recovery, 15-minute and overnight unattended playback, network recovery and AC-power restoration. The previously observed Event 41/6008 unexpected shutdown remains a separate hardware/site investigation.
 

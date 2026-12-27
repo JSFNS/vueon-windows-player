@@ -24,6 +24,8 @@ foreach ($path in @(
     'Modules\VueOn.AutoSetup.psm1',
     'Maintenance\Repair-PlayerScreenSaver.ps1',
     'Maintenance\Get-Status.ps1',
+    'Tools\Test-PlayerHealth.ps1',
+    'Tests\Test-HealthContract.ps1',
     'Branding\VueOn-Wallpaper.png',
     'Branding\VueOn-LockScreen.png',
     'Branding\VueOn-Account.png',
@@ -52,3 +54,5 @@ if ($watchdog -notmatch 'Set-VueOnPlayerScreenSaverOff' -or
     throw 'Player screensaver/Edge pairing checks failed.'
 }
 Write-Host ('Full release source contracts passed for v' + $version)
+
+& (Join-Path $PSScriptRoot 'Test-HealthContract.ps1')

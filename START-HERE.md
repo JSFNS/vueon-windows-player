@@ -137,15 +137,15 @@ Website: https://vueon.app
 Public source: https://github.com/JSFNS/vueon-windows-player
 
 
-## RMM technician health check
+## Technician health check
 
-Run this read-only command in an elevated PowerShell or SYSTEM session:
+Run this read-only command in a 64-bit elevated Windows PowerShell or SYSTEM session:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -AsJson
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -Json
 ```
 
-This reports configuration status, Windows account presence, scheduled task, last log, viewer process detection and current loaded player screensaver settings, **without printing passwords**. It cannot prove the TV is showing the correct VueOn content. Pairing and playback still need confirmation.
+This reports configuration status, Windows account presence, scheduled task state, watchdog log file presence, viewer process count and current loaded player screensaver settings, **without printing passwords**. It cannot prove the TV is showing the correct VueOn content. Pairing and playback still need confirmation.
 
 **Upgrading an existing player:** Download and extract the latest release ZIP and run `Install-VueOn.cmd` as administrator. Existing Windows accounts, pairing profile and browser data are retained. When the installer asks to configure Windows autologon, choose **N** if it is already working. Reboot to test the updated startup scripts.
 

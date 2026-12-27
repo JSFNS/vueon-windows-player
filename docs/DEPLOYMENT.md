@@ -91,26 +91,64 @@ The v1.0.0 player runs `Set-VueOnPlayerScreenSaverOff` at logon and checks every
 Machine-wide inactivity and unexpected shutdowns are independent problems; do not silently disable Windows updates, account security controls or machine policies to work around them.
 
 
-## RMM health report (v1.0.0)
+## Health report (v1.0.0)
 
-From an elevated or SYSTEM console:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -AsJson
-```
-
-The report is read-only. Capture `AutoLoginMatchesPlayer`, `ScheduledTaskState`, `LastTaskResult`, `WatchdogProcessDetected`, `ViewerProcessDetected`, `PlayerScreenSaverEnabled`, `PlayerScreenSaverSecure` and last watchdog log timestamp. Not all processes expose command-line arguments to unprivileged users; missing process evidence is not proof the viewer is down. Verify playback on screen and pairing in VueOn.
-
-If this is an upgrade, retain the VueOnPlayer Edge profile and accounts and decline autologon reconfiguration when already successful. Device-specific BIOS power restore settings and Windows 11 Home/Pro lock picture are not applied automatically.
-
-## v1.0.0 RMM health command and release package
-
-From an elevated PowerShell or SYSTEM session:
+Run from 64-bit Windows PowerShell 5.1 as administrator or SYSTEM:
 
 ```powershell
-& 'C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1' -Json
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -Json
 ```
 
-The read-only report includes installed version, Winlogon configured account, scheduled task, player-only screen saver settings, Edge process presence, pairing-directory presence, watchdog-log presence, last boot and last unexpected-shutdown event. **These are indicators, not proof of visible screen content.** Inspect the assigned design in VueOn.
+Without `-Json`, the installed script formats a human-readable list. JSON mode emits the following fields; it does not return a health verdict.
 
-Install from the versioned asset in [GitHub Releases](https://github.com/JSFNS/vueon-windows-player/releases/latest). Verify the supplied `SHA256SUMS.txt` if required by your policy. GitHub source ZIPs aren't pinned to a stable release.
+| JSON field | Meaning / limitations |
+|---|---|
+| `Computer` | Local computer name |
+| `Installed` | Deployment report file exists, not proof of a working installation |
+| `InstalledVersion` | Version from deployment report; blank or `Unreadable` if unavailable |
+| `PlayerAccountPresent` | Local VueOnPlayer account was observed |
+| `PlayerAccountEnabled` | Observed account is enabled; false also when no account was observed |
+| `AutoLoginEnabled` | Winlogon AutoAdminLogon equals 1; optional |
+| `AutoLoginUser` | Configured Winlogon username, possibly blank |
+| `AutoLoginDomain` | Configured Winlogon domain, possibly blank |
+| `StartupTaskPresent` | VueOnPlayer-Start scheduled task was observed |
+| `StartupTaskState` | Task state string, or `Missing` when not observed |
+| `MaintenanceMode` | Presence of maintenance.flag; the watchdog intentionally suppresses viewer relaunch |
+| `PlayerProfileLoaded` | Player registry hive observed loaded |
+| `ScreenSaverActive` | Player registry string 0 or 1, blank or `Not checked (player profile unavailable)` |
+| `SecureScreenSaver` | Player registry string 0 or 1, blank or `Unknown` |
+| `ScreenSaverTimeoutSeconds` | Player registry string in seconds, blank or `Unknown` |
+| `MachineInactivityLimitSeconds` | Machine policy registry string in seconds, blank if absent or unreadable |
+| `ViewerProcessCount` | Number of observed msedge.exe command lines containing both EdgeProfile and --app=; not a rendering or session check |
+| `EdgePairingProfileExists` | Edge profile directory observed; not proof of pairing |
+| `WatchdogLogExists` | Watchdog log file observed; no freshness or liveness guarantee |
+| `LastBoot` | OS last boot time |
+| `LastUnexpectedShutdownEvent` | Most recent observed System event 41/6008 in past 14 days, or null |
+| `PairingAndContent` | Explicit reminder to verify visually |
+
+The v1.0.0 collector suppresses some lookup errors. A false presence flag, zero viewer count, a blank/unknown string or null event may mean no evidence **or** an unavailable reading. Do not infer that the player is down, that a missing policy is disabled or that no unexpected shutdown occurred. A positive process count does not establish correct playback, pairing, page rendering or watchdog liveness. Even configured autologon does not verify credentials or a successful login.
+
+### Standalone local monitor (companion for v1.0.0)
+
+Run the trusted `Tools/Test-PlayerHealth.ps1` from an extracted source/package folder (it does not need installation or any monitoring platform). It calls the existing installed collector with `-Json` and uses its actual fields. No reinstall is needed. From the extracted folder:
+
+```powershell
+powershell.exe -NoProfile -File ".\Tools\Test-PlayerHealth.ps1" -Json
+```
+
+Omit `-Json` for a concise text summary; add `-ExpectAutoLogin` only on devices explicitly configured to require unattended Windows login. If local execution policy requires it, follow your approved script-execution policy. Run elevated in 64-bit Windows PowerShell 5.1. A trusted alternative collector path can be specified with `-StatusScriptPath`.
+
+| Status | Exit | Interpretation |
+|---|---:|---|
+| IndicatorsOK | 0 | Required local indicators observed; playback still unverified |
+| Maintenance | 0 | Maintenance flag observed; suppress health alerts without changing the flag |
+| Attention | 1 | Explicit configuration issue observed (e.g. disabled account/task, enabled player screensaver) |
+| Unknown | 2 | Missing, ambiguous, invalid or unavailable required evidence; investigate, not a playback failure |
+
+JSON contains `Status`, `ExitCode`, `PlaybackVerified` (always false), `Failures`, `Unknowns`, `Advisories` and `Readings` (the collector's fields). A confirmed configuration issue takes precedence over unknowns; maintenance takes precedence over both. If the collector fails or maintenance state is unavailable, the monitor returns Unknown, not a failure or positive health claim. Optional machine policy and historical shutdown readings are advisory. A task Ready state is not watchdog liveness.
+
+The monitor never changes maintenance, accounts, credentials, profiles, registry, tasks, processes or power settings, and does not contact a monitoring service. Run it only on intended VueOn players. Verify pairing and visible content separately at the display and in VueOn.
+
+### Release package and upgrades
+
+Install from the versioned asset in [GitHub Releases](https://github.com/JSFNS/vueon-windows-player/releases/latest). Verify the supplied `SHA256SUMS.txt` if required by your policy. Existing v1.0.0 release assets remain unchanged. If upgrading, retain the VueOnPlayer Edge profile and accounts and decline autologon reconfiguration when already successful. Device-specific BIOS power restore settings and Windows 11 Home/Pro lock picture are not applied automatically.
