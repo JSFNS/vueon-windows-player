@@ -14,6 +14,7 @@ $rsa=New-Object Security.Cryptography.RSACryptoServiceProvider
 try{
     $rsa.PersistKeyInCsp=$false;$rsa.FromXmlString($env:VUEON_RELEASE_PRIVATE_KEY_XML)
     if($rsa.KeySize -lt 3072 -or $rsa.PublicOnly){throw 'Required private signing key not available'}
+    [IO.File]::WriteAllText((Join-Path $OutputDirectory 'release-public.xml'),$rsa.ToXmlString($false),[Text.UTF8Encoding]::new($false))
     $signature=$rsa.SignData([IO.File]::ReadAllBytes($manifest),'SHA256')
     [IO.File]::WriteAllText($sig,[Convert]::ToBase64String($signature))
 }finally{$rsa.Dispose();Remove-Item Env:VUEON_RELEASE_PRIVATE_KEY_XML -ErrorAction SilentlyContinue}

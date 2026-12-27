@@ -49,7 +49,7 @@ jobs:
       - name: Verify Microsoft Autologon download and digital signature
         shell: powershell
         run: .\Tests\Test-AutoSetup.ps1
-      - name: Verify RMM health and stable release source contract
+      - name: Verify standalone health and stable release source contract
         shell: powershell
         run: .\Tests\Test-Release.ps1
       - name: Package versioned release with SHA-256 checksum
@@ -118,6 +118,7 @@ jobs:
             "dist/SHA256SUMS.txt" \
             "dist/update-manifest.json" \
             "dist/update-manifest.sig" \
+            "dist/release-public.xml" \
             --title "VueOn Windows Player $tag" \
             --notes-file RELEASE-NOTES.md \
             --target "$GITHUB_SHA" \

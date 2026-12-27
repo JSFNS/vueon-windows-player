@@ -32,5 +32,27 @@ try {
     Reject {Read-VueOnSignedManifest $manifest $sig $key '1.1.0' '1.0.1'} 'Tamper'
     $private=Join-Path $temp 'private.xml';[IO.File]::WriteAllText($private,$rsa.ToXmlString($true))
     Reject {Read-VueOnSignedManifest $manifest $sig $private '1.1.0' '1.0.1'} 'Private key cannot be installed'
-    Write-Host 'Passed 14 updater policy/signature regressions (not physical update validation).'
+    # Generate a genuine signed, disposable release using the same production signer.
+    $payloadRoot=Join-Path $temp 'payload'
+    $null=New-Item -ItemType Directory -Path $payloadRoot
+    [IO.File]::WriteAllText((Join-Path $payloadRoot 'VERSION'),'1.1.0')
+    foreach($name in Get-VueOnManagedPaths){
+        $dest=Join-Path $payloadRoot $name
+        $null=New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force
+        Copy-Item -LiteralPath (Join-Path $root $name) -Destination $dest
+    }
+    $release=Join-Path $temp 'VueOn-Windows-Player-v1.1.0.zip'
+    Compress-Archive -Path (Join-Path $payloadRoot '*') -DestinationPath $release
+    $env:VUEON_RELEASE_PRIVATE_KEY_XML=$rsa.ToXmlString($true)
+    $signedDir=Join-Path $temp 'signed'
+    & (Join-Path $root 'Tools\New-UpdateManifest.ps1') -Archive $release -Version '1.1.0' -OutputDirectory $signedDir
+    $verified=Read-VueOnSignedManifest (Join-Path $signedDir 'update-manifest.json') (Join-Path $signedDir 'update-manifest.sig') $key '1.1.0' '1.0.1'
+    Assert ($verified.version -eq '1.1.0') 'Production signer and verifier interoperability'
+    Assert ((Get-Content -LiteralPath (Join-Path $signedDir 'release-public.xml') -Raw) -ceq ($rsa.ToXmlString($false))) 'Only matching public key exported'
+    Assert (-not (Test-Path Env:VUEON_RELEASE_PRIVATE_KEY_XML)) 'Signer clears disposable signing input'
+    $out=Join-Path $temp 'verified'
+    Expand-VueOnVerifiedPayload $release $verified $out
+    Assert ((Get-Content -LiteralPath (Join-Path $out 'VERSION') -Raw) -eq '1.1.0') 'Verified ZIP extraction'
+    foreach($name in Get-VueOnManagedPaths){Assert ((Get-FileHash -LiteralPath (Join-Path $root $name)).Hash -eq (Get-FileHash -LiteralPath (Join-Path $out $name)).Hash) ('Verified file: '+$name)}
+    Write-Host 'Passed updater policy/signature regressions and actual signed release packaging/extraction (not physical update validation).'
 }finally{$rsa.Dispose();Remove-Item -LiteralPath $temp -Recurse -Force}
