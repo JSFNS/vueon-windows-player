@@ -5,10 +5,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $version = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw).Trim()
-if ($version -ne '1.0.1') { throw ('Unexpected stable version: ' + $version) }
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw ('Unexpected stable version: ' + $version) }
 $installer = Get-Content -LiteralPath (Join-Path $root 'Install-VueOn.ps1') -Raw
-if ($installer -notmatch [regex]::Escape('$script:version = ''1.0.1''')) {
-    throw 'Installer and VERSION do not match the 1.0.1 release.'
+if ($installer -notmatch [regex]::Escape(('$script:version = ''' + $version + ''''))) {
+    throw 'Installer and VERSION do not match.'
 }
 if ($installer -match '0\.1\.8-preview|unsigned preview|Planned for installer v1\.0') {
     throw 'Installer still contains preview-only release wording.'
@@ -55,4 +55,5 @@ if ($watchdog -notmatch 'Set-VueOnPlayerScreenSaverOff' -or
 }
 Write-Host ('Full release source contracts passed for v' + $version)
 
+& (Join-Path $PSScriptRoot 'Test-UpdateContract.ps1')
 & (Join-Path $PSScriptRoot 'Test-HealthContract.ps1')

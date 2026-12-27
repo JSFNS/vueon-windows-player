@@ -1,4 +1,4 @@
-# VueOn Windows Player v1.0.1 (health contract documentation and standalone monitor release)
+# VueOn Windows Player v1.1.0 (native updater release candidate)
 # Intended for 64-bit Windows 11 Home/Pro using Windows PowerShell 5.1.
 # Run physical device commissioning checks before customer use.
 #Requires -Version 5.1
@@ -11,7 +11,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$script:version = '1.0.1'
+$script:version = '1.1.0'
 $script:playerName = 'VueOnPlayer'
 $script:newPlayerPassword = $null
 $script:adminName = 'VueOnAdmin'
