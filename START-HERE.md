@@ -1,6 +1,6 @@
 # VueOn Windows Player: Installation Guide
 
-**Windows 11 Home or Pro | v1.0.0 (full version)**
+**Windows 11 Home or Pro | v1.0.1 (full version)**
 
 **You do not need ChatGPT or a GitHub account.** This installs VueOn on a spare Windows PC. It does not install Windows itself.
 
@@ -17,7 +17,7 @@ Do **not** create the VueOn accounts yourself. The installer creates them.
 
 **Download:** https://github.com/JSFNS/vueon-windows-player/releases/latest
 
-Open the latest release and download **VueOn-Windows-Player-v1.0.0.zip** under **Assets**. If your technician needs to verify package integrity, also download **SHA256SUMS.txt**. Do not use the source-only Code → Download ZIP for deployment.
+Open the latest release and download **VueOn-Windows-Player-v1.0.1.zip** under **Assets**. If your technician needs to verify package integrity, also download **SHA256SUMS.txt**. Do not use the source-only Code → Download ZIP for deployment.
 
 1. Open **Downloads**.
 2. Right-click the ZIP and choose **Extract All**.
@@ -130,7 +130,7 @@ If company Group Policy enforces screensaver settings, the repair reports the po
 - Read the deployment report at **C:\ProgramData\VueOnPlayer\deployment-report.json**.
 - Never share passwords in email, screenshots or GitHub issues.
 
-**Status:** v1.0.0 is the first full VueOn Windows Player release. The installer is unsigned PowerShell, not a locked-down Windows kiosk. Every device must complete the real-hardware commissioning checklist before going live.
+**Status:** v1.0.1 is a health documentation and standalone monitoring update to the full VueOn Windows Player. The installer is unsigned PowerShell, not a locked-down Windows kiosk. Every device must complete the real-hardware commissioning checklist before going live.
 
 Website: https://vueon.app
 

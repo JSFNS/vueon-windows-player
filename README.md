@@ -1,6 +1,6 @@
 # VueOn Windows Player
 
-**VueOn Windows Player v1.0.0 — full version for Windows 11 Home and Pro.** Each device requires the commissioning checklist before customer use. This is not a hardened Windows kiosk or a signed MSI installer.
+**VueOn Windows Player v1.0.1 — full version for Windows 11 Home and Pro.** Each device requires the commissioning checklist before customer use. This is not a hardened Windows kiosk or a signed MSI installer.
 
 Turn a Windows 11 PC into a VueOn signage player. The installer creates a dedicated standard user, installs the Edge viewer/watchdog, stages the **official VueOn artwork**, and **offers automatic Windows sign-in** using Microsoft's signed Sysinternals Autologon tool.
 
@@ -48,13 +48,15 @@ For an existing machine, use `Maintenance/Repair-PlayerScreenSaver.ps1` from a f
 
 Official downloads live under [GitHub Releases](https://github.com/JSFNS/vueon-windows-player/releases/latest), with a versioned ZIP and SHA-256 checksum. The repository Code → Download ZIP is source-only and is **not** the preferred deployment package.
 
-Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -Json` from an 64-bit Windows PowerShell administrator/SYSTEM session for a read-only health report. This reports the last installer version, automatic login settings, viewer process presence, five-minute lock settings and scheduled task. Pairing and content playback still need a screen/portal check. See [the health contract and standalone monitor](docs/DEPLOYMENT.md#health-report-v100) for field definitions, unknown readings and maintenance handling.
+Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\ProgramData\VueOnPlayer\Maintenance\Get-Status.ps1" -Json` from a 64-bit Windows PowerShell administrator/SYSTEM session for a read-only health report. This reports the last installer version, automatic login settings, viewer process presence, five-minute lock settings and scheduled task. Pairing and content playback still need a screen/portal check. See [the health contract and standalone monitor](docs/DEPLOYMENT.md#health-report-v100) for field definitions, unknown readings and maintenance handling.
+
+The v1.0.1 package includes the [standalone read-only monitor](Tools/Test-PlayerHealth.ps1), which can also be run against an existing v1.0.0 installation without reinstalling or integrating a monitoring platform.
 
 **Commissioning requirement:** test a cold reboot, verify automatic sign-in, pairing persistence, browser recovery, 15-minute and overnight unattended playback, network recovery and AC-power restoration. The previously observed Event 41/6008 unexpected shutdown remains a separate hardware/site investigation.
 
 ## Downloads and support
 
-- **[Download VueOn Windows Player v1.0.0](https://github.com/JSFNS/vueon-windows-player/releases/latest/download/VueOn-Windows-Player-v1.0.0.zip)**
+- **[Download VueOn Windows Player v1.0.1](https://github.com/JSFNS/vueon-windows-player/releases/download/v1.0.1/VueOn-Windows-Player-v1.0.1.zip)**
 - **[Release notes and SHA-256 checksum](https://github.com/JSFNS/vueon-windows-player/releases/latest)**
 - **[Version history](CHANGELOG.md)**
 
@@ -71,6 +73,6 @@ The release build checks PowerShell syntax, ACL recovery, original image assets,
 ## Release and support
 
 - [Latest versioned release](https://github.com/JSFNS/vueon-windows-player/releases/latest)
-- [v1.0.0 release notes](RELEASE-NOTES.md)
+- [v1.0.1 release notes](RELEASE-NOTES.md)
 - [Version history](CHANGELOG.md)
 - To upgrade an existing player, extract a fresh release ZIP and rerun `Install-VueOn.cmd` as administrator. Choose **N** for Autologon if the existing configuration is working; this preserves pairing and credentials. Then reboot and verify the live screen.

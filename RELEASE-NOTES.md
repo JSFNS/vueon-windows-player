@@ -1,37 +1,31 @@
-# VueOn Windows Player v1.0.0
+# VueOn Windows Player v1.0.1
 
-The first full, versioned public release of VueOn's Windows 11 digital signage player.
+Health-check documentation and independent monitoring patch for the full Windows 11 player. The original v1.0.0 release and assets are preserved.
 
-## Included
+## Changes
 
-- Guided installation for Windows 11 Home/Pro (64-bit) using `Install-VueOn.cmd`.
-- Dedicated `VueOnPlayer` standard Windows account and separate `VueOnAdmin` maintenance administrator.
-- Optional automatic Windows sign-in with password verification and Microsoft-signed Sysinternals Autologon.
-- Branded desktop wallpaper, with original VueOn images for optional lock-screen and account artwork.
-- Microsoft Edge full-screen viewer with a persistent pairing profile and five-second relaunch watchdog.
-- Dedicated-player screen saver protection, preventing the documented five-minute secure screensaver lock without changing other accounts.
-- Safe upgrades that preserve account credentials, pairing and existing auto-login settings when skipped.
-- Read-only, RMM-friendly device health report, installer diagnostics and non-destructive repair tools.
-- Public, versioned ZIP archive with SHA-256 checksum and automated Windows validation.
+- Correct the technician command to use the supported `-Json` switch and document all 22 actual collector fields.
+- Include `Tools/Test-PlayerHealth.ps1`, a standalone, read-only monitor compatible with existing v1.0.0 and v1.0.1 installations, without a monitoring-platform dependency.
+- Report IndicatorsOK, Maintenance, Attention or Unknown with distinct exit codes; unknown readings are not confirmed failures. Maintenance suppresses health alerts without changing the flag.
+- Explicitly separate process/profile/log evidence from confirmed pairing, watchdog liveness and visible content.
+- Add Windows PowerShell regression coverage for the real collector, field contract, documentation, monitor output and exit codes.
 
-## Installation
+No changes to the viewer runtime, maintenance scripts, collector JSON schema, pairing, account handling or installer behaviour beyond version metadata. The standalone monitor can be run against an existing v1.0.0 installation without reinstalling.
 
-1. Download `VueOn-Windows-Player-v1.0.0.zip` under **Assets** in this release.
-2. Download `SHA256SUMS.txt` and verify the ZIP hash if your deployment policy requires it.
-3. Extract the ZIP and run `Install-VueOn.cmd` using **Run as administrator**.
-4. Follow the prompts for unique device passwords and optional automatic sign-in.
-5. Restart, pair in the VueOn portal, and verify unattended playback.
+## Download and use
 
-Read [START-HERE.md](START-HERE.md) for the full installer/upgrade instructions.
+Download `VueOn-Windows-Player-v1.0.1.zip` and `SHA256SUMS.txt` under **Assets**. Verify the ZIP hash according to your deployment policy.
+
+From the extracted folder, use an elevated 64-bit Windows PowerShell 5.1 session:
+
+```powershell
+powershell.exe -NoProfile -File ".\Tools\Test-PlayerHealth.ps1" -Json
+```
+
+Add `-ExpectAutoLogin` only for devices explicitly configured for unattended automatic login. Follow your approved execution policy. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete field contract and exit-code meanings.
+
+For fresh installations or upgrades, follow [START-HERE.md](START-HERE.md). Preserve working autologon settings and pairing when upgrading; no upgrade is required solely for the monitor.
 
 ## Deployment considerations
 
-The ZIP contains **unsigned PowerShell scripts**, not a code-signed MSI/EXE. Microsoft's separately downloaded Autologon utility is verified against its Authenticode signature. Download only from this official public repository.
-
-This is a **standard-user signage player**, not a hardened public-access Windows kiosk. Physical security and device management remain the customer's responsibility.
-
-Windows 11 Home/Pro need a one-time Windows Settings selection for a custom lock/sign-in background; the installer stages the VueOn image. Manufacturer-specific power-on-after-AC-outage configuration isn't automatic.
-
-Automated Windows source, credential, permissions and image checks passed in the release workflow. Each device still requires on-hardware acceptance: cold boot, automatic login, playlist pairing, watch-dog recovery, overnight running and power recovery. The previously observed unexpected shutdown (Windows Event 41/6008) was not attributable to VueOn and remains a hardware/site investigation.
-
-Full deployment checks: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The package remains unsigned PowerShell, not a signed MSI or hardened kiosk. Physical-security, Windows update/Defender, commissioning and hardware-recovery requirements are unchanged. Automated Windows validation does not prove correct playback on a physical display. The standalone monitor has not yet been validated on a commissioned physical Windows 11 player; complete the on-device acceptance checks before relying on it for customer deployments.

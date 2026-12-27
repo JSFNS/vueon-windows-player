@@ -1,4 +1,4 @@
-# VueOn Windows Player - deployment and acceptance (v1.0.0)
+# VueOn Windows Player - deployment and acceptance (v1.0.1)
 
 ## Preconditions
 
@@ -93,6 +93,8 @@ Machine-wide inactivity and unexpected shutdowns are independent problems; do no
 
 ## Health report (v1.0.0)
 
+The v1.0.0 collector and JSON contract are unchanged in the v1.0.1 package.
+
 Run from 64-bit Windows PowerShell 5.1 as administrator or SYSTEM:
 
 ```powershell
@@ -128,9 +130,9 @@ Without `-Json`, the installed script formats a human-readable list. JSON mode e
 
 The v1.0.0 collector suppresses some lookup errors. A false presence flag, zero viewer count, a blank/unknown string or null event may mean no evidence **or** an unavailable reading. Do not infer that the player is down, that a missing policy is disabled or that no unexpected shutdown occurred. A positive process count does not establish correct playback, pairing, page rendering or watchdog liveness. Even configured autologon does not verify credentials or a successful login.
 
-### Standalone local monitor (companion for v1.0.0)
+### Standalone local monitor (v1.0.0 and v1.0.1)
 
-Run the trusted `Tools/Test-PlayerHealth.ps1` from an extracted source/package folder (it does not need installation or any monitoring platform). It calls the existing installed collector with `-Json` and uses its actual fields. No reinstall is needed. From the extracted folder:
+Run the trusted `Tools/Test-PlayerHealth.ps1` from the extracted v1.0.1 release package or source folder (it does not need installation or any monitoring platform). It calls the existing installed collector with `-Json` and uses its actual fields. No reinstall is needed. From the extracted folder:
 
 ```powershell
 powershell.exe -NoProfile -File ".\Tools\Test-PlayerHealth.ps1" -Json

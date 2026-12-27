@@ -110,7 +110,9 @@ Get-Content -LiteralPath (Join-Path $PSScriptRoot 'report.json') -Raw
         $script:passed++
         Write-Host ('PASS ' + $Name)
     }
-    Invoke-Case 'baseline indicators only' @{} IndicatorsOK 0
+    Invoke-Case 'baseline v1.0.0 indicators only' @{} IndicatorsOK 0
+    Invoke-Case 'v1.0.1 compatible indicators' @{InstalledVersion='1.0.1'} IndicatorsOK 0
+    Invoke-Case 'unsupported installed version' @{InstalledVersion='9.9.9'} Unknown 2
     Invoke-Case 'manual login supported' @{AutoLoginEnabled=$false;AutoLoginUser='';AutoLoginDomain=''} IndicatorsOK 0
     Invoke-Case 'explicit autologon requirement' @{AutoLoginEnabled=$false} Attention 1 -RequireAutoLogin
     Invoke-Case 'wrong configured user' @{AutoLoginUser='OtherUser'} Attention 1

@@ -1,5 +1,13 @@
 # VueOn Windows Player changelog
 
+## 1.0.1 (27 December 2026)
+
+- Correct technician documentation to use `Get-Status.ps1 -Json` and the actual 22-field health contract.
+- Add an independent, read-only local monitor compatible with v1.0.0 and v1.0.1; no external monitoring platform required.
+- Classify explicit configuration problems, unknown evidence and maintenance separately. Positive viewer process evidence does not verify pairing or playback.
+- Add Windows regression coverage for the collector, documentation, exit codes and standalone monitor.
+- Preserve the original v1.0.0 health collector, maintenance scripts, installer behaviour and runtime; only the installer version is incremented.
+
 ## 1.0.0 (22 December 2026)
 
 First versioned full release of the Windows 11 player.

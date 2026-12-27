@@ -5,10 +5,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $version = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw).Trim()
-if ($version -ne '1.0.0') { throw ('Unexpected stable version: ' + $version) }
+if ($version -ne '1.0.1') { throw ('Unexpected stable version: ' + $version) }
 $installer = Get-Content -LiteralPath (Join-Path $root 'Install-VueOn.ps1') -Raw
-if ($installer -notmatch [regex]::Escape('$script:version = ''1.0.0''')) {
-    throw 'Installer and VERSION do not match the 1.0.0 release.'
+if ($installer -notmatch [regex]::Escape('$script:version = ''1.0.1''')) {
+    throw 'Installer and VERSION do not match the 1.0.1 release.'
 }
 if ($installer -match '0\.1\.8-preview|unsigned preview|Planned for installer v1\.0') {
     throw 'Installer still contains preview-only release wording.'

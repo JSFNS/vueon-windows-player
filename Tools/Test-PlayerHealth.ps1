@@ -1,4 +1,4 @@
-# Standalone, read-only consumer of the released VueOn v1.0.0 health report.
+# Standalone, read-only consumer of the unchanged VueOn v1.0.0/v1.0.1 health report.
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
@@ -55,7 +55,7 @@ if ($collected -and (Test-True $readings.MaintenanceMode)) {
 } elseif ($collected -and (Test-False $readings.MaintenanceMode)) {
     if (-not (Test-True $readings.Installed)) { $unknowns.Add('Deployment report not confirmed present.') }
     if (-not (Test-NonemptyText $readings.InstalledVersion)) { $unknowns.Add('Installed version unavailable.') }
-    elseif ($readings.InstalledVersion -ne '1.0.0') { $unknowns.Add('Collector contract has only been validated with v1.0.0.') }
+    elseif ($readings.InstalledVersion -notin @('1.0.0','1.0.1')) { $unknowns.Add('Collector contract has only been validated with v1.0.0 and v1.0.1.') }
 
     if (Test-True $readings.PlayerAccountPresent) {
         if (Test-False $readings.PlayerAccountEnabled) { $failures.Add('VueOnPlayer account is disabled.') }
