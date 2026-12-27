@@ -79,7 +79,7 @@ jobs:
     name: Publish permanent GitHub Release on main
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: validate-and-package
-    runs-on: ubuntu-latest
+    runs-on: windows-2022
     permissions:
       contents: write
     steps:
@@ -94,6 +94,13 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum -c SHA256SUMS.txt
+      - name: Sign update manifest (requires protected release signing key)
+        shell: powershell
+        env:
+          VUEON_RELEASE_PRIVATE_KEY_XML: ${{ secrets.VUEON_RELEASE_PRIVATE_KEY_XML }}
+        run: |
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          .\Tools\New-UpdateManifest.ps1 -Archive "dist/VueOn-Windows-Player-v$version.zip" -Version $version -OutputDirectory dist
       - name: Create public versioned release if it does not exist
         shell: bash
         env:
@@ -109,6 +116,8 @@ jobs:
           gh release create "$tag" \
             "dist/VueOn-Windows-Player-$tag.zip" \
             "dist/SHA256SUMS.txt" \
+            "dist/update-manifest.json" \
+            "dist/update-manifest.sig" \
             --title "VueOn Windows Player $tag" \
             --notes-file RELEASE-NOTES.md \
             --target "$GITHUB_SHA" \

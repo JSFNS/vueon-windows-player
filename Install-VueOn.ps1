@@ -11,7 +11,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$script:version = '1.0.1'
+$script:version = '1.1.0'
 $script:playerName = 'VueOnPlayer'
 $script:newPlayerPassword = $null
 $script:adminName = 'VueOnAdmin'

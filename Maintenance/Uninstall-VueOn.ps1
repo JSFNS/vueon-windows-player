@@ -10,6 +10,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 $root = Join-Path $env:ProgramData 'VueOnPlayer'
 New-Item -Path (Join-Path $root 'maintenance.flag') -ItemType File -Force | Out-Null
+Stop-ScheduledTask -TaskName 'VueOnPlayer-Update' -ErrorAction SilentlyContinue
+Unregister-ScheduledTask -TaskName 'VueOnPlayer-Update' -Confirm:$false -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName 'VueOnPlayer-Start' -Confirm:$false -ErrorAction SilentlyContinue
 if (-not $KeepAutologon) {
     $module = Join-Path $root 'Modules\VueOn.Autologon.psm1'
