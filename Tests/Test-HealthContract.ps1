@@ -155,3 +155,7 @@ Get-Content -LiteralPath (Join-Path $PSScriptRoot 'report.json') -Raw
 } finally {
     Remove-Item -LiteralPath $temp -Recurse -Force
 }
+
+# All assertions passed. Do not leak an expected negative child-process exit code
+# into the parent Windows CI step. Throws above still fail the test.
+exit 0
