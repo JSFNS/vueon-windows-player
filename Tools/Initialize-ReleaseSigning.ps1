@@ -2,7 +2,7 @@
 # Run on the repository owner's trusted workstation, not on an endpoint or in CI.
 # Requires an authenticated GitHub CLI with permission to manage repository secrets.
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$PublicKeyPath)
+param([Parameter(Mandatory)][string]$PublicKeyPath,[switch]$StartPilotRelease)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $repo='JSFNS/vueon-windows-player'
@@ -33,4 +33,9 @@ try{
   Write-Host ('Public key: '+$path)
   Write-Host ('Public key SHA-256: '+(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant())
   Write-Host 'Release signing secret provisioned. Keep the public key fingerprint in your trusted administration records.'
+  if($StartPilotRelease){
+    & gh workflow run windows-preview.yml --repo $repo --ref main
+    if($LASTEXITCODE -ne 0){throw 'Secret is provisioned; dispatch the Windows workflow from Actions manually.'}
+    Write-Host 'Signed pilot release workflow dispatched. Verify publication before installation.'
+  }
 }finally{$rsa.Dispose()}
